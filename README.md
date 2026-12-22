@@ -20,7 +20,3 @@ npm run dev
 
 ## Credits
 Photographs from Unsplash (Unsplash License): Meina Yin, NASA, Gene Dizon, Berkan Küçükgül, Evgeni Tcherkasski, Nunzio Guerrera. Flight: Otago 0.3 m Rural Aerial Photos (2017-2019), 1 m LiDAR and 8 m contour elevation, sourced from the LINZ Data Service and licensed for reuse under CC BY 4.0; adapted. The far northwest corner contains modified Copernicus Sentinel data 2019. Place names: Wikidata (CC0) and OpenStreetMap contributors (ODbL). Font: National Park (SIL Open Font License). Solar images: GONG H-alpha via MAGFiLO, Ahmadzadeh et al. 2024.
-
-## Before going public
-- Confirm the solar images in `public/data` may be published.
-- Still missing: contact email, resume, Banff photos, Helix, VisionAssist, Energy Dashboard, GreenTrack, Flight Search.
