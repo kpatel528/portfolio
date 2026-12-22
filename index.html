@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Krish Patel</title>
-<meta name="claude:search" content="A personal portfolio that opens on sunrise over the real mountains around Banff, made from satellite photographs. You scroll through three projects on the Sun, the stock market and stroke rehab, each with something to try, or fly the valley yourself.">
+<meta name="claude:search" content="Krish Patel’s portfolio: three projects, a solar filament detector, a stock market study and a stroke rehab trainer. Each says what it is, why it matters and how it went, and has a short game with a score.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Krish Patel, software engineering student in Toronto. Three projects: outlining filaments on the Sun, the shape of the stock market, and a rhythm trainer for stroke rehab.">
 <meta name="theme-color" content="#1d2b33">
@@ -11,88 +11,93 @@
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
-<div id="film" aria-hidden="true"><canvas></canvas><div id="labels"></div></div>
+<div id="film" hidden><canvas></canvas><div id="labels"></div></div>
 
 <main>
-  <header class="view first" data-view="0">
-    <nav>
-      <a href="#sun">The Sun</a>
-      <a href="#market">The market</a>
-      <a href="#hands">Rehab</a>
-      <a href="#hello">Contact</a>
-    </nav>
+  <header class="hero"><img src="img/hero-3000.webp" srcset="img/hero-1500.webp 1500w, img/hero-3000.webp 3000w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" alt="Mount Rundle near Banff glowing pink at the top, mirrored in a still lake">
+    <nav><a href="#projects">My projects</a><a href="#score">Your score</a><a href="#hello">Contact</a></nav>
     <div class="open">
       <h1>Krish Patel</h1>
-      <p>I’m a software engineering student in Toronto. I went to Banff, and I wanted my website to start there.</p>
-      <button id="fly" hidden>Fly the valley yourself</button>
+      <p>I’m a software engineering student in Toronto. I take messy measurements and try to find out what they mean.</p>
+      <a class="button" href="#projects">See my three projects</a>
     </div>
-    <p class="cap">Mount Rundle and the Bow River, looking into the morning sun</p>
   </header>
 
-  <section class="sheet">
-    <div class="lead">
-      <p>Most of what I make starts with a pile of measurements and a question I can’t answer by looking at them.</p>
-      <p>Here are three of those. In one, the experts disagreed. In one, my clever idea didn’t work. In one, a light was telling people they were late when they were early.</p>
+  <section id="projects">
+    <h2>My projects</h2>
+    <p>Three things I’ve built. Each one has a one-minute game, so you can feel the problem for yourself.</p>
+    <div class="cards">
+    <a href="#sun"><img src="img/sun-1500.webp" alt="" loading="lazy"><span><strong>Solar filament detector</strong>AI that finds giant clouds of gas on the Sun.<em>Scored 0.34. Experts score 0.345 against each other.</em></span></a>
+    <a href="#market"><img src="img/market-1500.webp" alt="" loading="lazy"><span><strong>Stock market shape test</strong>Can the way stocks move together pick the winners?<em>No. It did no better than a coin flip.</em></span></a>
+    <a href="#hands"><img src="img/hands-1500.webp" alt="" loading="lazy"><span><strong>Stroke rehab trainer</strong>A small device that helps people relearn timing.<em>Tells you within a tenth of a second.</em></span></a>
     </div>
   </section>
 
-  <div class="view" data-view="1"><p class="cap">The town of Banff, with Mount Rundle behind it</p></div>
-
-  <article class="sheet" id="sun">
-    <h2>Finding dark threads on the Sun</h2>
-    <div class="pair">
-      <div>
-        <p>Filaments are long clouds of cooler gas that hang above the Sun. In a telescope they look like dark scratches. For a Kaggle challenge, four of us taught a computer to find each one and draw around it.</p>
-        <p>The trouble is that nobody fully agrees where a filament ends. We compared experts who had outlined the same image, and they scored only 0.345 against each other, where 1 is a perfect match.</p>
-        <p>Our first attempt used ordinary image processing and scored 0.08 on the hidden test images. The last one, five neural networks and a second model that throws out weak guesses, scored 0.34.</p>
+  <article class="project" id="sun">
+    <div class="scene"><img src="img/sun-3000.webp" srcset="img/sun-1500.webp 1500w, img/sun-3000.webp 3000w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" alt="A huge arc of glowing gas erupting from the edge of the Sun" loading="lazy">
+      <div class="title"><p class="which">Project 1 of 3 <span>Team of four, 2026</span></p><h2>Solar filament detector</h2><p>AI that finds giant clouds of gas on the Sun and draws around them.</p></div>
+    </div>
+    <div class="body">
+      <div class="glance">
+        <div><h3>Why it matters</h3><p>When one of these clouds breaks loose, it can throw billions of tons of gas into space. If that reaches Earth, it can disturb satellites, radio and power grids. The photo above is one breaking loose on 31 August 2012.</p></div>
+        <div><h3>What I built</h3><p>Five neural networks look at each telescope image and outline every filament. A second model throws out the weak guesses.</p></div>
+        <div><h3>How it went</h3><p><b>0.34</b> on images it had never seen, up from 0.08 on our first try. Two experts drawing the same image only score 0.345 against each other.</p></div>
       </div>
-      <figure><img src="data/sun.webp" width="573" height="573" alt="The full disc of the Sun in grey, with two filaments outlined in yellow by the model" loading="lazy"><figcaption>20 January 2011. The two yellow outlines are our model’s.</figcaption></figure>
+      <div data-game="trace"></div>
+      <div class="more"><details><summary>Read the longer story</summary><p>Filaments look like thin dark scratches in a telescope, and nobody fully agrees where one ends. That made this a hard problem even for people.</p><p>We trained on 707 images from six observatories for a Kaggle challenge. Our first attempt used ordinary image processing. Moving to neural networks, then adding a model that judges each guess, made most of the difference.</p><p>Made with Rudra Patel, Mitkumar Patel and Dhruv Chotalia at Seneca. Game image: GONG H-alpha, from the <a href="https://doi.org/10.1038/s41597-024-03876-y">MAGFiLO dataset</a>, Ahmadzadeh et al., 2024.</p></details><p><a class="button" href="https://github.com/kpatel528/solar-filament-seg">See the code</a></p></div>
     </div>
-    <div data-game="trace"></div>
-    <p class="small"><a href="https://github.com/kpatel528/solar-filament-seg">See the code</a>. Made with Rudra Patel, Mitkumar Patel and Dhruv Chotalia at Seneca, 2026. Solar images: GONG H-alpha, from the <a href="https://doi.org/10.1038/s41597-024-03876-y">MAGFiLO dataset</a>, Ahmadzadeh et al., 2024.</p>
   </article>
 
-  <div class="view" data-view="2"><p class="cap">Cascade Mountain, first light</p></div>
-
-  <article class="sheet" id="market">
-    <h2>Forty years of the stock market, and an idea that didn’t work</h2>
-    <div class="words">
-      <p>I had 40 years of daily prices for 102 companies in the NASDAQ-100. When markets panic, stocks start moving together. I wanted to know if the <em>shape</em> of that togetherness, measured with a branch of maths called topology, could tell you which stocks would do well next.</p>
+  <article class="project" id="market">
+    <div class="scene"><img src="img/market-3000.webp" srcset="img/market-1500.webp 1500w, img/market-3000.webp 3000w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" alt="Snowy peaks near Banff catching the first orange light" loading="lazy">
+      <div class="title"><p class="which">Project 2 of 3 <span>Seneca, 2025</span></p><h2>Stock market shape test</h2><p>I tested whether the way stocks move together can tell you which ones will win next week.</p></div>
     </div>
-    <figure class="wide"><div id="profile" role="img" aria-label="Line of how much the typical stock swung from 1985 to 2025, with peaks in 1987, 2000 to 2002, 2008 and 2020"></div><figcaption>How much the typical stock was swinging, 1985 to 2025, as a yearly rate. Only companies in the index in 2025 are counted, so ones that failed are missing.</figcaption></figure>
-    <div class="words">
-      <p>It couldn’t. Guessing at random scores 0.5. My model scored 0.509 without the topology and 0.492 with it. I could describe the mood the market was in, but not who would win.</p>
-      <p>I kept the result as it was. Knowing it doesn’t work is worth something too.</p>
+    <div class="body">
+      <div class="glance">
+        <div><h3>Why it matters</h3><p>People stake their savings on predictions like this. An honest “it doesn’t work” can save someone real money.</p></div>
+        <div><h3>What I built</h3><p>I measured the shape of the market across 40 years and 102 companies, 681,049 daily prices in all, and trained a model on it.</p></div>
+        <div><h3>How it went</h3><p><b>0.49</b>, where a coin flip scores 0.50. It could describe the market’s mood but not pick a winner, and I reported it that way.</p></div>
+      </div>
+      <figure class="ridges"><div id="profile" role="img" aria-label="Forty years of stock market swings drawn as a ridge, with peaks in 1987, 2001, 2008 and 2020"></div><figcaption>How much the typical stock swung, 1985 to 2025. The tall spikes are market panics.</figcaption></figure>
+      <div data-game="guess"></div>
+      <div class="more"><details><summary>Read the longer story</summary><p>When markets panic, stocks start moving together. A branch of maths called topology can measure the shape of that togetherness, so I wondered if it held a clue about what comes next.</p><p>Without the topology, my model scored 0.509. With it, 0.492. The chart shows the typical stock’s swings as a yearly rate. It only counts companies still in the NASDAQ-100 in 2025, so ones that failed are missing.</p></details><p><a class="button" href="https://github.com/kpatel528/nasdaq100-topological-analysis">See the code and data</a></p></div>
     </div>
-    <div data-game="guess"></div>
-    <p class="small"><a href="https://github.com/kpatel528/nasdaq100-topological-analysis">See the code and data</a>. Made at Seneca, 2025.</p>
   </article>
 
-  <div class="view" data-view="3"><p class="cap">The far side of Mount Rundle</p></div>
-
-  <article class="sheet" id="hands">
-    <h2>A light that helps hands find the beat again</h2>
-    <div class="words">
-      <p>After a stroke, people often have to relearn small movements, like pressing a key at the right moment. A metronome can give you the beat, but it can’t tell you how close you were.</p>
-      <p>Mit Patel and I built a small board that can. A blue light flashes, you press, and it turns green if you were within a tenth of a second, or red if you weren’t.</p>
-      <p>At first it was unfair. If you pressed slightly <em>early</em>, it said you were very late, because it only counted from the last flash. We changed it to measure to whichever flash was closer.</p>
+  <article class="project" id="hands">
+    <div class="scene"><img src="img/hands-3000.webp" srcset="img/hands-1500.webp 1500w, img/hands-3000.webp 3000w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" alt="An older person’s hands resting on their lap, in black and white" loading="lazy">
+      <div class="title"><p class="which">Project 3 of 3 <span>With Mit Patel, 2025</span></p><h2>Stroke rehab trainer</h2><p>A small device that helps people relearn timing in one hand after a stroke.</p></div>
     </div>
-    <div data-game="beat"></div>
-    <p class="small"><a href="https://github.com/kpatel528/One-Hand-Typing-Trainer-for-Post-Stroke-Rehab">See the code and report</a>. Written in C and ARM assembly for an NXP FRDM-K66F board, at Seneca, 2025.</p>
+    <div class="body">
+      <div class="glance">
+        <div><h3>Why it matters</h3><p>About <a href="https://www.who.int/news-room/fact-sheets/detail/stroke">one in four adults</a> will have a stroke in their lifetime. Afterwards, even pressing a key at the right moment can take a lot of practice.</p></div>
+        <div><h3>What I built</h3><p>A circuit board that flashes a steady blue beat. Press in time and it turns green. Miss and it turns red.</p></div>
+        <div><h3>How it went</h3><p>It judges every press to within <b>0.1 seconds</b> and reports your accuracy at the end, which a metronome can’t do.</p></div>
+      </div>
+      <div data-game="beat"></div>
+      <div class="more"><details><summary>Read the longer story</summary><p>At first it was unfair. If you pressed slightly early, it said you were very late, because it only counted from the last flash. We changed it to measure to whichever flash was closer.</p><p>It runs from 40 to 120 beats a minute and checks the time a thousand times a second. Written in C and ARM assembly for an NXP FRDM-K66F board, at Seneca. It’s a course project and hasn’t been tested with patients.</p></details><p><a class="button" href="https://github.com/kpatel528/One-Hand-Typing-Trainer-for-Post-Stroke-Rehab">See the code and report</a></p></div>
+    </div>
   </article>
 
-  <section class="sheet" id="photos" hidden>
-    <h2>Banff</h2>
+  <section id="score">
+    <h2>Your score</h2>
+    <p id="verdict">Play the three games and your best scores will add up here.</p>
+    <dl id="tally"></dl>
+  </section>
+
+  <section id="photos" hidden>
+    <h2>My photos from Banff</h2>
     <div class="photos"></div>
   </section>
 
-  <footer class="view last" data-view="4" id="hello">
+  <footer class="hero last" id="hello"><img src="img/contact-3000.webp" srcset="img/contact-1500.webp 1500w, img/contact-3000.webp 3000w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" alt="The sun behind Mount Rundle, seen across Vermilion Lakes" loading="lazy">
     <div class="open">
       <h2>Say hello</h2>
       <p>I’m looking for an internship as a data analyst or quantitative analyst.</p>
-      <p class="links"><a href="https://www.linkedin.com/in/krish-patel-0babb3247">LinkedIn</a> <a href="https://github.com/kpatel528">GitHub</a></p>
+      <p class="links"><a class="button" href="https://www.linkedin.com/in/krish-patel-0babb3247">LinkedIn</a> <a class="button" href="https://github.com/kpatel528">GitHub</a></p>
+      <button id="fly" class="plain">Or fly over Banff, made from satellite pictures</button>
     </div>
-    <p class="made">The mountains are real. They’re satellite photographs from 7 October 2024 laid over measured heights, and the morning light is worked out from the shape of the land. Contains modified Copernicus Sentinel data 2024. Heights from Terrain Tiles, with information licensed under the Open Government Licence – Canada.</p>
+    <p class="made">Photographs from <a href="https://unsplash.com">Unsplash</a>: Meina Yin (top of the page), NASA (the Sun), Gene Dizon (peaks), Berkan Küçükgül (hands) and Nunzio Guerrera (here). Flyover: contains modified Copernicus Sentinel data 2024, with heights from Terrain Tiles, including information licensed under the Open Government Licence – Canada.</p>
   </footer>
 </main>
 

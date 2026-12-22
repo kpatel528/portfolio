@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { beatError, overlap } from '../src/rules.js'
+import { beatError, beatScore, guessScore, overlap } from '../src/rules.js'
 const json = p => JSON.parse(readFileSync(new URL('../public/' + p, import.meta.url)))
 const market = json('data/market.json'), valley = json('banff/valley.json')
 
@@ -21,4 +21,8 @@ test('answers in the guessing game are not lopsided', () => {
 test('named peaks are at their real heights', () => {
   const h = n => valley.places.find(p => p.name === n).h
   assert.ok(Math.abs(h('Mount Rundle') - 2948) < 60); assert.ok(Math.abs(h('Cascade Mountain') - 2998) < 60)
+})
+test('scores run from 0 to 100, and mashing the button does not win', () => {
+  assert.equal(beatScore(10, 10, 10), 100); assert.equal(beatScore(5, 5, 10), 50); assert.equal(beatScore(10, 40, 10), 25)
+  assert.equal(guessScore(3, 5), 60); assert.equal(guessScore(0, 5), 0)
 })

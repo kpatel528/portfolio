@@ -15,3 +15,7 @@ export function overlap(a, b) {
   }
   return any ? both / any : 0
 }
+
+// Every game is scored out of 100.
+export const beatScore = (hits, presses, beats) => Math.round(100 * hits / Math.max(beats, presses)) // extra presses cost points
+export const guessScore = (right, rounds) => Math.round(100 * right / rounds)
