@@ -1,7 +1,7 @@
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
-const FLOOR = 1.6, CRUISE = 3.4 // hundreds of metres, and hundreds of metres a second
+const FLOOR = 2.2, CRUISE = 3.4 // hundreds of metres, and hundreds of metres a second
 
-// Free flight over the valley: always moving forward, never into the ground.
+// Free flight over the mountains: always moving forward, never into the ground.
 export function makeFlight(camera, surface, valley, boost) {
   const s = { on: false, yaw: 0, pitch: 0, roll: 0, speed: CRUISE }, keys = new Set(), stick = { x: 0, y: 0 }, pos = camera.position
   let held = null, fast = false
@@ -25,13 +25,13 @@ export function makeFlight(camera, surface, valley, boost) {
       // near the edge of the photographs, lean back towards the middle
       const mx = (valley.x0 + valley.x1) / 2, mz = (valley.z0 + valley.z1) / 2
       const out = Math.max(Math.abs(pos.x - mx) / ((valley.x1 - valley.x0) / 2), Math.abs(pos.z - mz) / ((valley.z1 - valley.z0) / 2))
-      if (out > .72) { const home = Math.atan2(-(mx - pos.x), -(mz - pos.z)), d = Math.atan2(Math.sin(home - s.yaw), Math.cos(home - s.yaw)), k = clamp((out - .72) / .13, 0, 1); tx = tx * (1 - k) - clamp(d, -1, 1) * k }
+      if (out > .8) { const home = Math.atan2(-(mx - pos.x), -(mz - pos.z)), d = Math.atan2(Math.sin(home - s.yaw), Math.cos(home - s.yaw)), k = clamp((out - .8) / .1, 0, 1); tx = tx * (1 - k) - clamp(d, -1, 1) * k }
       s.yaw -= tx * .55 * dt; s.pitch = clamp(s.pitch + ty * .5 * dt, -.55, .45)
       if (!ty) s.pitch *= Math.exp(-dt * .35)
       s.roll += (-tx * .3 - s.roll) * (1 - Math.exp(-dt * 2.2))
       s.speed += ((fast || keys.has('fast') ? CRUISE * 3.5 : CRUISE) - s.speed) * (1 - Math.exp(-dt * 1.6))
       const c = Math.cos(s.pitch) * s.speed * dt
-      pos.x = clamp(pos.x - Math.sin(s.yaw) * c, valley.x0 + 12, valley.x1 - 12); pos.z = clamp(pos.z - Math.cos(s.yaw) * c, valley.z0 + 12, valley.z1 - 12); pos.y += Math.sin(s.pitch) * s.speed * dt
+      pos.x = clamp(pos.x - Math.sin(s.yaw) * c, valley.x0 + 5, valley.x1 - 5); pos.z = clamp(pos.z - Math.cos(s.yaw) * c, valley.z0 + 5, valley.z1 - 5); pos.y += Math.sin(s.pitch) * s.speed * dt
       const ahead = valley.height(pos.x - Math.sin(s.yaw) * 5, pos.z - Math.cos(s.yaw) * 5), low = Math.max(valley.height(pos.x, pos.z), ahead) + FLOOR
       if (pos.y < low) { pos.y += (low - pos.y) * (1 - Math.exp(-dt * 2.6)); if (s.pitch < 0) s.pitch *= Math.exp(-dt * 3) }
       pos.y = clamp(pos.y, valley.height(pos.x, pos.z) + .5, 55)

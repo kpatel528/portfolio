@@ -1,0 +1,32 @@
+[
+ {
+  "name": "Mount Aspiring",
+  "x": 0.0,
+  "z": 0.39,
+  "h": 3016
+ },
+ {
+  "name": "Popes Nose",
+  "x": 14.61,
+  "z": 7.34,
+  "h": 2686
+ },
+ {
+  "name": "Volta Glacier",
+  "x": 29.06,
+  "z": -24.92,
+  "h": 1134
+ },
+ {
+  "name": "Mount Avalanche",
+  "x": 12.58,
+  "z": 41.64,
+  "h": 2596
+ },
+ {
+  "name": "Colin Todd Hut",
+  "x": -27.34,
+  "z": -11.88,
+  "h": 1791
+ }
+]

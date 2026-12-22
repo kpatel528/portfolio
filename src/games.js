@@ -1,5 +1,5 @@
-import { beatError, beatScore, guessScore, overlap, TOLERANCE_MS } from './rules.js'
-import { bestOf, onScore, record, total } from './scores.js'
+import { ADVERTS, beatError, beatScore, guessScore, overlap, TOLERANCE_MS } from './rules.js'
+import { bestOf, MAX, onScore, record, total } from './scores.js'
 
 const base = import.meta.env.BASE_URL
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
@@ -9,7 +9,7 @@ function shell(kind, title, text) {
   const [a, now] = cell('now', 'This try'), [b, best] = cell('best', 'Your best'), [c, all] = cell('all', 'All games')
   const board = el('div', { className: 'score' }, a, b, c)
   const tell = el('div', { className: 'tell' }, el('h3', { textContent: title }), el('p', { textContent: text })), stage = el('div', { className: 'stage' }, board)
-  onScore(() => { best.textContent = bestOf(kind) ?? '–'; all.textContent = `${total()} / 300` })
+  onScore(() => { best.textContent = bestOf(kind) ?? '–'; all.textContent = `${total()} / ${MAX}` })
   const live = p => { now.textContent = p ?? '–' }
   return { box: el('div', { className: 'game ' + kind }, tell, stage), tell, stage, live, done: p => { live(p); return record(kind, p) ? ' That’s your best so far.' : '' } }
 }
@@ -128,10 +128,37 @@ function guess(root, market) {
   fresh()
 }
 
+// ---- Job Radar: keep or skip
+function jobs(root) {
+  const { box, tell, stage, live, done } = shell('jobs', 'Play: be the radar', 'You want an internship, a co-op or a new-grad role. You live in Canada and speak English. Keep the adverts worth applying to and skip the rest. Ten adverts, 10 points each.')
+  const what = el('h4'), where = el('p', { className: 'where' }), text = el('p')
+  const card = el('div', { className: 'advert' }, what, where, text)
+  const keep = el('button', { textContent: 'Keep' }), skip = el('button', { textContent: 'Skip' }), next = el('button', { className: 'main', textContent: 'Next advert', hidden: true })
+  const say = el('p', { className: 'say' }); say.setAttribute('aria-live', 'polite')
+  stage.append(card, el('div', { className: 'row' }, keep, skip, next), say); tell.append(el('p', { className: 'small', textContent: 'The adverts are made up. The answers come from Job Radar’s own rules.' })); root.append(box)
+  let deck, i, right
+  function round() {
+    const a = deck[i]; keep.hidden = skip.hidden = false; next.hidden = true; card.className = 'advert'
+    what.textContent = a.title; where.textContent = a.place; text.textContent = a.text; say.textContent = `Advert ${i + 1} of ${deck.length}.`
+  }
+  function fresh() { deck = ADVERTS.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]); i = right = 0; next.textContent = 'Next advert'; live(0); round() }
+  function answer(kept) {
+    const a = deck[i], ok = a.keep === kept; if (ok) right++; i++
+    live(guessScore(right, deck.length)); card.className = 'advert ' + (a.keep ? 'kept' : 'skipped'); keep.hidden = skip.hidden = true; next.hidden = false
+    let t = `${ok ? 'Right' : 'Wrong'}, ${a.keep ? 'keep' : 'skip'} it. ${a.why}`
+    if (i === deck.length) { t += ` You scored ${guessScore(right, deck.length)}. That was only ten.` + done(guessScore(right, deck.length)); next.textContent = 'Play again' }
+    say.textContent = t; next.focus({ preventScroll: true })
+  }
+  keep.onclick = () => answer(true); skip.onclick = () => answer(false)
+  next.onclick = () => i === deck.length ? fresh() : round()
+  fresh()
+}
+
 export function mountGame(node, market) {
   if (node.childElementCount) return
   const kind = node.dataset.game
   if (kind === 'beat') beat(node)
+  if (kind === 'jobs') jobs(node)
   if (kind === 'guess' && market) guess(node, market)
   if (kind === 'trace') trace(node).catch(() => { node.textContent = 'The solar image didn’t load. Reload the page to try again.' })
 }

@@ -32,11 +32,11 @@ nav a{padding:10px 0;text-decoration:none}nav a:hover{text-decoration:underline}
 .links{display:flex;gap:12px;flex-wrap:wrap}
 .made{position:absolute;z-index:2;left:var(--side);right:var(--side);bottom:20px;margin:0;max-width:70em;font-size:14px;line-height:1.5;color:#e3eae7}
 
-/* the three at a glance */
+/* the projects at a glance */
 #projects,#score,#photos{padding:clamp(56px,10vh,110px) var(--side)}
 #projects h2,#score h2,#photos h2{font-size:clamp(40px,5vw,76px);margin-bottom:12px}
 #projects>p,#score>p{font-size:clamp(18px,1.5vw,22px);color:var(--dim);max-width:34em;margin-bottom:34px}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .cards a{position:relative;display:flex;align-items:flex-end;height:clamp(420px,66vh,620px);overflow:hidden;text-decoration:none}
 .cards img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
 .cards a:hover img{transform:scale(1.035)}
@@ -47,7 +47,7 @@ nav a{padding:10px 0;text-decoration:none}nav a:hover{text-decoration:underline}
 
 /* one project */
 .project{--ground:var(--night);background:var(--ground)}
-#sun{--ground:#0d0503}#market{--ground:#101b28}#hands{--ground:#151515}
+#sun{--ground:#0d0503}#market{--ground:#101b28}#hands{--ground:#151515}#jobs{--ground:#07131c}#flight{--ground:var(--night)}
 .scene{height:92vh;min-height:560px}
 .scene::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0009,#0000 66%),linear-gradient(#0000 62%,var(--ground))}
 .title{position:absolute;z-index:2;left:var(--side);right:var(--side);bottom:7vh;max-width:46em}
@@ -93,6 +93,16 @@ details p{color:var(--dim)}details p:first-of-type{margin-top:12px}
 .lamp.blue,.lamp.blue:hover{background:#2f86e0}.lamp.green,.lamp.green:hover{background:#2f8a55}.lamp.red,.lamp.red:hover{background:#c04a30}
 .game label{display:block}.game input{display:block;width:100%;max-width:300px;height:34px;accent-color:var(--gold)}
 
+.advert{min-height:300px;padding:clamp(24px,3vw,44px);background:#12283a;border-left:6px solid #3b5a72;display:flex;flex-direction:column;justify-content:center}
+.advert h4{margin:0;font-weight:600;font-size:clamp(26px,2.8vw,42px);line-height:1.1;text-wrap:balance}
+.advert p{margin:0;font-size:clamp(18px,1.5vw,22px)}.advert .where{color:var(--gold);margin:8px 0 18px}
+.advert.kept{border-color:#46b377}.advert.skipped{border-color:#d2603f}
+.jobs .row{margin-top:18px}.jobs .say{min-height:4.7em}
+.small{font-size:15px;color:var(--dim);margin:0}
+.go{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+#flight .scene>img{object-position:78% 50%}#flight .scene::after{background:linear-gradient(90deg,#0a1218c4,#0a121800 62%),linear-gradient(#0a121800 40%,var(--ground))}
+#flight .title>p{font-size:clamp(20px,1.9vw,28px);line-height:1.32;max-width:27em;margin:0 0 22px}#flight .title>.which{font-size:18px;margin-bottom:12px}#flight .title>.go{font-size:18px;margin:0}
+
 #tally{display:grid;grid-template-columns:auto auto;justify-content:start;gap:10px clamp(40px,8vw,120px);margin:0;font-size:clamp(20px,1.8vw,26px)}
 #tally dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 #tally dt:nth-last-child(2),#tally dd:last-child{font-weight:600;color:var(--gold);padding-top:8px}
@@ -104,19 +114,28 @@ figcaption{font-size:15px;color:var(--dim);margin-top:8px}
 /* flying */
 #labels{position:absolute;inset:0;overflow:hidden;display:none}
 .flying #labels{display:block}
-#labels span{position:absolute;left:0;top:0;color:#fff;font-size:16px;line-height:1.2;white-space:nowrap;text-shadow:0 0 10px #000b,0 1px 2px #0009;padding-bottom:26px}
-#labels span::after{content:'';position:absolute;left:50%;bottom:4px;height:18px;width:1px;background:#fff}
+#labels span{position:absolute;left:0;top:0;color:#fff;font-weight:600;font-size:17px;line-height:1.2;text-align:center;white-space:nowrap;padding-bottom:32px}
+#labels b{display:block;font-weight:600;background:#0c1a24c9;padding:5px 11px 6px;border-radius:2px}
+#labels i{display:block;font-style:normal;font-weight:400;font-size:15px}
+#labels span::after{content:'';position:absolute;left:50%;bottom:4px;height:26px;width:3px;margin-left:-1px;background:var(--gold)}
+#labels .got{opacity:.75}#labels .got::after{background:#fff;width:1px}
 .flying,.flying body{overflow:hidden;overscroll-behavior:none}
 .flying main{visibility:hidden}
 #film{position:fixed;inset:0}#film canvas{display:block;width:100%;height:100%}
 .flying #film{z-index:2;touch-action:none;cursor:grab}
 .flying #film.held{cursor:grabbing}
 #cockpit{position:fixed;z-index:3;inset:auto 0 0;display:flex;align-items:center;gap:20px;padding:20px max(20px,3vw);color:#fff;pointer-events:none;text-shadow:0 0 10px #000a}
+#cockpit::before{content:'';position:fixed;z-index:-1;inset:auto 0 0;height:150px;background:linear-gradient(#0a121800,#0a1218cc)}
 #cockpit p{margin:0}#cockpit button{pointer-events:auto;background:#14232da6;border-color:#ffffffa0;user-select:none;-webkit-user-select:none}
+.dash{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:clamp(18px,3vw,44px);padding:18px max(20px,3vw) 44px;background:linear-gradient(#0a1218a6,#0a121800)}
+#cockpit .dash p{font-size:18px;white-space:nowrap}#cockpit #task{font-size:clamp(18px,1.7vw,24px);font-weight:600;margin-right:auto;white-space:normal}
+.dash b{color:var(--gold);font-size:1.5em;margin-left:6px;font-variant-numeric:tabular-nums}
+#cockpit .dash button{background:var(--snow);text-shadow:none}
 #boost{margin-left:auto;touch-action:none}
 .touch,#boost{display:none}
 @media(pointer:coarse){.touch{display:inline}.desk{display:none}#boost{display:block}}
 
+@media(max-width:1200px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards a{height:420px}}
 @media(max-width:800px){
   nav{left:24px;right:24px;justify-content:space-between;gap:12px}
   .open{right:24px;bottom:9vh}
@@ -127,7 +146,7 @@ figcaption{font-size:15px;color:var(--dim);margin-top:8px}
   #sun .title{width:auto;right:24px;top:auto;bottom:4vh;transform:none}
   .last::before{background:linear-gradient(#0a1218b0,#0a121866 55%,#0a121833 66%,#0a1218e6 88%)}
   .game{margin-left:-24px;margin-right:-24px;padding:30px 24px}
-  .say{min-height:0}.lamp{height:220px}
+  .say{min-height:0}.advert{min-height:240px}.dash{flex-wrap:wrap;gap:4px 24px}#cockpit #task{flex-basis:100%}.lamp{height:220px}
   .photos figure{grid-column:span 6}
   .made{font-size:13px}.last{min-height:max(760px,100svh)}
 }
