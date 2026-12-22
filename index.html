@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Krish Patel</title>
+<meta name="claude:search" content="A personal portfolio site that opens as a steerable 3D flight over red-lit hills made from 40 years of stock volatility. Projects stand along the route as landmarks, each with a small game, and a plain text version holds everything.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Krish Patel, software engineering student in Toronto. Projects in market topology, solar image segmentation and embedded rehab hardware.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f2a33'/%3E%3Ccircle cx='16' cy='18' r='9' fill='%23ffd9b0'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="film" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<header id="bar">
+  <a class="name" href="#start">Krish Patel</a>
+  <nav aria-label="Fly to">
+    <button data-fly="rehab">Rehab</button>
+    <button data-fly="market">Market</button>
+    <button data-fly="solar">Sun</button>
+    <button data-fly="contact">Contact</button>
+  </nav>
+  <button id="toggle">Text version</button>
+</header>
+
+<section id="title">
+  <h1>Krish Patel</h1>
+  <p>I study software engineering in Toronto and build things out of data. These hills are 40 years of NASDAQ-100 stocks. My projects stand along the way to the Sun.</p>
+  <div class="row"><button id="go" class="main">Fly</button><button id="read">Read it as text</button></div>
+  <p class="keys"><span class="desk">Arrow keys or drag to steer. Shift to go faster.</span><span class="touch">Drag anywhere to steer.</span></p>
+</section>
+
+<div id="hud" hidden>
+  <strong id="year">1985</strong>
+  <span id="below"></span>
+</div>
+<button id="near" hidden></button>
+<button id="boost" hidden>Go faster</button>
+
+<aside id="panel" role="dialog" aria-modal="false" aria-labelledby="panel-title" hidden>
+  <button id="close">Back to flying</button>
+  <div id="panel-body"></div>
+</aside>
+<p id="live" class="sr" aria-live="polite"></p>
+
+<main id="text">
+  <section class="intro">
+    <h1>Krish Patel</h1>
+    <p>I’m a software engineering student at Seneca Polytechnic in Toronto. I’m looking for data analyst and quantitative analyst internships.</p>
+  </section>
+
+  <article data-project="solar">
+    <h2>Finding filaments on the Sun</h2>
+    <p class="meta">Computer vision, group of four, Seneca SEA710, 2026</p>
+    <p>Filaments are dark threads of cooler gas hanging over the Sun. We trained a model to outline each one in full-disk telescope images, for a Kaggle challenge.</p>
+    <p>The hard part is that experts don’t agree with each other. When two of them outline the same image, they score 0.345 against one another on Panoptic Quality, the challenge’s measure.</p>
+    <dl>
+      <div><dt>0.34</dt><dd>our final score on Kaggle’s private test set</dd></div>
+      <div><dt>0.08</dt><dd>the classical method we started from</dd></div>
+      <div><dt>707</dt><dd>training images, from six observatories</dd></div>
+    </dl>
+    <p>The final system is five U-Nets, plus a second model that predicts how good each outline is and drops the ones not worth keeping.</p>
+    <div data-game="trace"></div>
+    <p><a href="https://github.com/kpatel528/solar-filament-seg">Code and notebooks on GitHub</a></p>
+    <p class="credit">With Rudra Patel, Mitkumar Patel and Dhruv Chotalia. Images: GONG H-alpha, from the MAGFiLO dataset (Ahmadzadeh et al., 2024, <a href="https://doi.org/10.1038/s41597-024-03876-y">Scientific Data</a>).</p>
+  </article>
+
+  <article data-project="market">
+    <h2>The shape of the market</h2>
+    <p class="meta">Quantitative research, Seneca SEA500, 2025</p>
+    <p>I took 40 years of daily prices for 102 NASDAQ-100 companies and asked whether the shape of their correlations says anything about what comes next.</p>
+    <p>Every five trading days, I turned the last 60 days of correlations into a distance map and measured its loops with persistent homology. The rings on the flight are those loop totals, one ring a year from 2004 to 2013. They shrink from 2008, when stocks began to move together.</p>
+    <dl>
+      <div><dt>681,049</dt><dd>daily price rows</dd></div>
+      <div><dt>0.509</dt><dd>AUC at picking which stocks beat the group, without topology</dd></div>
+      <div><dt>0.492</dt><dd>AUC with topology added</dd></div>
+    </dl>
+    <p>A coin flip scores 0.5, so topology didn’t help pick stocks. It describes what state the market is in, not which stock wins next.</p>
+    <div data-game="guess"></div>
+    <p><a href="https://github.com/kpatel528/nasdaq100-topological-analysis">Code and data on GitHub</a></p>
+  </article>
+
+  <article data-project="rehab">
+    <h2>A typing trainer for stroke rehab</h2>
+    <p class="meta">Embedded C and ARM assembly, team of two, Seneca SEH500, 2025</p>
+    <p>People relearning hand control after a stroke practise pressing in rhythm. A metronome gives the beat but can’t say how close you were. This board can.</p>
+    <p>A blue light flashes the beat. You press a button, and it turns green if you were within 100 milliseconds or red if you weren’t. The session ends with your accuracy and average error.</p>
+    <dl>
+      <div><dt>1 ms</dt><dd>timer tick behind every measurement</dd></div>
+      <div><dt>40 to 120</dt><dd>beats per minute, set over serial</dd></div>
+      <div><dt>±100 ms</dt><dd>counts as on the beat</dd></div>
+    </dl>
+    <p>Our first version marked slightly early presses as very late, because it only measured from the last beat. The fix was to measure to whichever beat is closer.</p>
+    <div data-game="beat"></div>
+    <p><a href="https://github.com/kpatel528/One-Hand-Typing-Trainer-for-Post-Stroke-Rehab">Code and report on GitHub</a></p>
+    <p class="credit">With Mit Patel, on an NXP FRDM-K66F.</p>
+  </article>
+
+  <article data-project="contact">
+    <h2>Contact</h2>
+    <p>I’m looking for data analyst and quantitative analyst internships.</p>
+    <p class="links"><a href="https://www.linkedin.com/in/krish-patel-0babb3247">LinkedIn</a> <a href="https://github.com/kpatel528">GitHub</a></p>
+  </article>
+
+  <footer>
+    <h2>How the hills are made</h2>
+    <p>Each lane is one company, with the oldest listings in the middle. Height is how much its price swung over the last 60 trading days. The ground is sea until a company has listed. These are the companies in the index in 2025, so ones that failed or were dropped are missing.</p>
+  </footer>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
