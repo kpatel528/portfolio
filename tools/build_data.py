@@ -9,23 +9,12 @@ nas, sol, out = sys.argv[1:4]
 df = pd.read_csv(f"{nas}/cleaned_stock_data.csv", usecols=["Company","Date","Adj_Close","Return"], parse_dates=["Date"])
 ret = df.pivot(index="Date", columns="Company", values="Return")
 px = df.pivot(index="Date", columns="Company", values="Adj_Close")
-order = ret.apply(pd.Series.first_valid_index).sort_values(kind="stable").index   # oldest listing first
 vol = ret.rolling(60, min_periods=40).std() * np.sqrt(252)
 STEP = 10
-rows = vol.iloc[60::STEP][order]
-# lanes: oldest companies in the middle, newest at the edges
-slot = [0]*len(order)
-for i in range(len(order)): slot[i] = len(order)//2 + ((i+1)//2 if i%2 else -(i//2))
-lane = np.argsort(slot); names = [order[i] for i in lane]
-V = rows.values[:, lane]
-VMAX = 2.0
-listed = ~np.isnan(V)
-q = np.where(listed, 1 + np.clip(np.nan_to_num(V)/VMAX,0,1)*254, 0).round().astype(np.uint8)  # 0 = not listed yet
-q.tofile(f"{out}/terrain.bin")
+rows = vol.iloc[60::STEP]
+typical = rows.median(axis=1)                       # the middle company's swing on each date
 
 avg = ret.mean(axis=1)
-topo = pd.read_csv(f"{nas}/topology_features.csv", parse_dates=["date"]).set_index("date")
-rings = topo["H1_sum_pers"].groupby(topo.index.year).mean()
 crash=[]
 for a,b in [("1987-10-01","1987-10-31"),("2000-03-01","2001-12-31"),("2008-09-01","2008-12-31"),("2020-03-01","2020-03-31"),("2025-04-01","2025-04-30")]:
     s=avg[a:b]; d=s.idxmin(); crash.append(dict(date=str(d.date()), drop=round(float(s.min())*100,1), n=int(ret.loc[d].notna().sum())))
@@ -40,8 +29,7 @@ for w in want:
         f=fwd.loc[d,c]
         if h.isna().any() or np.isnan(f) or abs(f-m[d])<.01 or int(f>m[d])!=w: continue
         games.append(dict(t=c,d=str(d.date()),p=[round(float(x/h.iloc[0]),4) for x in h],stock=round(float(f)*100,1),avg=round(float(m[d])*100,1))); break
-json.dump(dict(lanes=names, dates=[str(d.date()) for d in rows.index], vmax=VMAX,
-  rings={int(k):round(float(v),3) for k,v in rings.items()}, crashes=crash, games=games), open(f"{out}/market.json","w"))
+json.dump(dict(dates=[str(d.date()) for d in rows.index], swing=[round(float(v)*100,1) for v in typical], crashes=crash, games=games), open(f"{out}/market.json","w"))
 
 nb=json.load(open(f"{sol}/notebooks/05_demo.ipynb"))
 png=[o["data"]["image/png"] for o in nb["cells"][4]["outputs"] if "image/png" in o.get("data",{})][0]
@@ -53,4 +41,4 @@ mask=ndi.binary_fill_holes(edge); mask=mask&~edge | ((r-g>50)&(r>120))
 mask=ndi.binary_dilation(mask,iterations=2)&(mask|edge)
 Image.fromarray(A.astype(np.uint8)).convert("L").save(f"{out}/filament.png")
 Image.fromarray((mask*255).astype(np.uint8)).save(f"{out}/filament-mask.png")
-print(q.shape, names[45:57], crash, rings.loc[2004:2013].to_dict(), "mask px",mask.sum(), np.percentile(V[listed],[5,50,95,99]), len(names), px.shape)
+print(len(typical), typical.min(), typical.max(), crash, 'mask px', mask.sum())

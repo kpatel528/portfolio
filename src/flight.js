@@ -1,84 +1,41 @@
-import * as THREE from 'three'
-
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
-const FLOOR = 16, CRUISE = 62
+const FLOOR = 1.6, CRUISE = 3.4 // hundreds of metres, and hundreds of metres a second
 
-// Free flight that always moves forward, plus a smooth autopilot.
-export function makeFlight(camera, canvas, ground, boostButton) {
-  const s = { on: false, yaw: 0, pitch: 0, roll: 0, speed: CRUISE, auto: null }
-  const pos = camera.position, keys = new Set(), stick = { x: 0, y: 0 }
+// Free flight over the valley: always moving forward, never into the ground.
+export function makeFlight(camera, surface, valley, boost) {
+  const s = { on: false, yaw: 0, pitch: 0, roll: 0, speed: CRUISE }, keys = new Set(), stick = { x: 0, y: 0 }, pos = camera.position
   let held = null, fast = false
-  const steer = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ShiftLeft: 'fast', ShiftRight: 'fast' }
+  const map = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ShiftLeft: 'fast', ShiftRight: 'fast' }
+  addEventListener('keydown', e => { if (!s.on || !map[e.code] || e.ctrlKey || e.metaKey || e.altKey) return; keys.add(map[e.code]); if (e.code.startsWith('Arrow')) e.preventDefault() })
+  addEventListener('keyup', e => keys.delete(map[e.code]))
+  const drop = () => { held = null; stick.x = stick.y = 0; surface.classList.remove('held') }
+  const stop = () => { keys.clear(); fast = false; drop() }
+  addEventListener('blur', stop)
+  surface.addEventListener('pointerdown', e => { if (!s.on || held) return; held = { id: e.pointerId, x: e.clientX, y: e.clientY }; surface.setPointerCapture(e.pointerId); surface.classList.add('held') })
+  surface.addEventListener('pointermove', e => { if (held?.id !== e.pointerId) return; stick.x = clamp((e.clientX - held.x) / 150, -1, 1); stick.y = clamp((e.clientY - held.y) / 150, -1, 1) })
+  for (const n of ['pointerup', 'pointercancel']) { surface.addEventListener(n, e => { if (held?.id === e.pointerId) drop() }); boost.addEventListener(n, () => { fast = false }) }
+  boost.addEventListener('pointerdown', e => { fast = true; boost.setPointerCapture(e.pointerId) })
 
-  addEventListener('keydown', e => {
-    if (!s.on || !steer[e.code] || e.ctrlKey || e.metaKey || e.altKey) return
-    if (e.target.closest?.('#panel')) return
-    keys.add(steer[e.code]); if (e.code.startsWith('Arrow')) e.preventDefault()
-    if (steer[e.code] !== 'fast') s.auto = null
-  })
-  addEventListener('keyup', e => keys.delete(steer[e.code]))
-  const drop = () => { held = null; stick.x = stick.y = 0; fast = false; canvas.classList.remove('held') }
-  addEventListener('blur', () => { keys.clear(); drop() })
-  canvas.addEventListener('pointerdown', e => {
-    if (!s.on || held) return
-    held = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('held')
-  })
-  canvas.addEventListener('pointermove', e => {
-    if (held?.id !== e.pointerId) return
-    stick.x = clamp((e.clientX - held.x) / 130, -1, 1); stick.y = clamp((e.clientY - held.y) / 130, -1, 1)
-    if (Math.hypot(stick.x, stick.y) > .08) s.auto = null
-  })
-  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => { if (held?.id === e.pointerId) drop() })
-  boostButton.addEventListener('pointerdown', e => { fast = true; boostButton.setPointerCapture(e.pointerId) })
-  for (const n of ['pointerup', 'pointercancel']) boostButton.addEventListener(n, () => { fast = false })
-
-  const face = () => camera.rotation.set(s.pitch, s.yaw, s.roll, 'YXZ')
-  const anglesTo = (from, to) => {
-    const d = to.clone().sub(from).normalize()
-    return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.asin(d.y) }
-  }
-  const turn = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t
-
-  function flyTo(from, look, instant, done) {
-    const end = anglesTo(from, look)
-    keys.clear(); drop()
-    if (instant) { pos.copy(from); s.yaw = end.yaw; s.pitch = end.pitch; s.roll = 0; s.auto = null; face(); done?.(); return }
-    const dist = pos.distanceTo(from)
-    s.auto = { t: 0, time: clamp(dist / 420, 2.5, 8), a: pos.clone(), b: from.clone(), lift: clamp(dist * .09, 0, 170), yaw: s.yaw, pitch: s.pitch, end, done }
-  }
-
-  function step(dt) {
-    if (s.auto) {
-      const a = s.auto; a.t = Math.min(1, a.t + dt / a.time)
-      const k = a.t ** 3 * (a.t * (a.t * 6 - 15) + 10)
-      pos.lerpVectors(a.a, a.b, k); pos.y += Math.sin(k * Math.PI) * a.lift
-      pos.y = Math.max(pos.y, ground.height(pos.x, pos.z) + FLOOR)
-      // look along the route in the middle, at the landmark at the end
-      const way = a.b.clone().sub(a.a), along = way.length() > 300 ? Math.atan2(-way.x, -way.z) : a.end.yaw
-      const early = clamp(a.t / .3, 0, 1), late = clamp((a.t - .65) / .35, 0, 1), sm = v => v * v * (3 - 2 * v)
-      s.yaw = turn(turn(a.yaw, along, sm(early)), a.end.yaw, sm(late))
-      s.pitch = a.pitch + (a.end.pitch - a.pitch) * k; s.roll *= .92; face()
-      if (a.t === 1) { s.auto = null; a.done?.() }
-      return
+  return {
+    state: s, stop,
+    begin(yaw, pitch) { Object.assign(s, { on: true, yaw, pitch, roll: 0, speed: CRUISE }) },
+    step(dt) {
+      let tx = clamp((keys.has('right') - keys.has('left')) + stick.x, -1, 1)
+      const ty = clamp((keys.has('up') - keys.has('down')) - stick.y, -1, 1)
+      // near the edge of the photographs, lean back towards the middle
+      const mx = (valley.x0 + valley.x1) / 2, mz = (valley.z0 + valley.z1) / 2
+      const out = Math.max(Math.abs(pos.x - mx) / ((valley.x1 - valley.x0) / 2), Math.abs(pos.z - mz) / ((valley.z1 - valley.z0) / 2))
+      if (out > .72) { const home = Math.atan2(-(mx - pos.x), -(mz - pos.z)), d = Math.atan2(Math.sin(home - s.yaw), Math.cos(home - s.yaw)), k = clamp((out - .72) / .13, 0, 1); tx = tx * (1 - k) - clamp(d, -1, 1) * k }
+      s.yaw -= tx * .55 * dt; s.pitch = clamp(s.pitch + ty * .5 * dt, -.55, .45)
+      if (!ty) s.pitch *= Math.exp(-dt * .35)
+      s.roll += (-tx * .3 - s.roll) * (1 - Math.exp(-dt * 2.2))
+      s.speed += ((fast || keys.has('fast') ? CRUISE * 3.5 : CRUISE) - s.speed) * (1 - Math.exp(-dt * 1.6))
+      const c = Math.cos(s.pitch) * s.speed * dt
+      pos.x = clamp(pos.x - Math.sin(s.yaw) * c, valley.x0 + 12, valley.x1 - 12); pos.z = clamp(pos.z - Math.cos(s.yaw) * c, valley.z0 + 12, valley.z1 - 12); pos.y += Math.sin(s.pitch) * s.speed * dt
+      const ahead = valley.height(pos.x - Math.sin(s.yaw) * 5, pos.z - Math.cos(s.yaw) * 5), low = Math.max(valley.height(pos.x, pos.z), ahead) + FLOOR
+      if (pos.y < low) { pos.y += (low - pos.y) * (1 - Math.exp(-dt * 2.6)); if (s.pitch < 0) s.pitch *= Math.exp(-dt * 3) }
+      pos.y = clamp(pos.y, valley.height(pos.x, pos.z) + .5, 55)
+      camera.rotation.set(s.pitch, s.yaw, s.roll, 'YXZ')
     }
-    if (!s.on) return
-    const tx = clamp((keys.has('right') - keys.has('left')) + stick.x, -1, 1)
-    const ty = clamp((keys.has('up') - keys.has('down')) - stick.y, -1, 1)
-    s.yaw -= tx * .95 * dt
-    s.pitch = clamp(s.pitch + ty * .75 * dt, -.6, .5)
-    if (!ty) s.pitch *= Math.exp(-dt * .5)
-    s.roll += (-tx * .32 - s.roll) * (1 - Math.exp(-dt * 4))
-    s.speed += ((fast || keys.has('fast') ? CRUISE * 3.4 : CRUISE) - s.speed) * (1 - Math.exp(-dt * 2.5))
-    const c = Math.cos(s.pitch)
-    pos.x -= Math.sin(s.yaw) * c * s.speed * dt; pos.y += Math.sin(s.pitch) * s.speed * dt; pos.z -= Math.cos(s.yaw) * c * s.speed * dt
-    // turn gently back at the edges
-    const W = ground.width / 2 + 60
-    pos.x = clamp(pos.x, -W, W); pos.z = clamp(pos.z, -ground.length - 260, 260)
-    if ((pos.z <= -ground.length - 259 && Math.cos(s.yaw) > 0) || (pos.z >= 259 && Math.cos(s.yaw) < 0)) s.speed *= Math.exp(-dt * 6)
-    const low = ground.height(pos.x, pos.z) + FLOOR
-    if (pos.y < low) { pos.y += (low - pos.y) * (1 - Math.exp(-dt * 9)); pos.y = Math.max(pos.y, low - FLOOR + 5); if (s.pitch < 0) s.pitch *= Math.exp(-dt * 4) }
-    pos.y = Math.min(pos.y, 420)
-    face()
   }
-  return { state: s, step, flyTo, stop() { keys.clear(); drop() } }
 }
