@@ -18,5 +18,7 @@ npm run dev
 - `public/photos/`: put photos here and list them in `photos.json` as `[{"file": "lake.jpg", "caption": "...", "alt": "..."}]`. The Banff section appears once there is at least one.
 - `tools/build_aspiring.py` turns the New Zealand survey photos and heights into the files the flight uses. `tools/build_data.py` makes the market and solar files.
 
+Every push to `main` is tested, built and put online by `.github/workflows/pages.yml` (Settings, Pages, Source must be "GitHub Actions").
+
 ## Credits
 Photographs from Unsplash (Unsplash License): Meina Yin, NASA, Gene Dizon, Berkan Küçükgül, Evgeni Tcherkasski, Nunzio Guerrera. Flight: Otago 0.3 m Rural Aerial Photos (2017-2019), 1 m LiDAR and 8 m contour elevation, sourced from the LINZ Data Service and licensed for reuse under CC BY 4.0; adapted. The far northwest corner contains modified Copernicus Sentinel data 2019. Place names: Wikidata (CC0) and OpenStreetMap contributors (ODbL). Font: National Park (SIL Open Font License). Solar images: GONG H-alpha via MAGFiLO, Ahmadzadeh et al. 2024.
